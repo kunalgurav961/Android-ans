@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android Programming Lab (BCA36103) – Answers: Activities, Fragments, Intents &amp; UI Controls</title>
+<style>
+:root{--ink:#1d2330;--mute:#5b6475;--line:#dfe3ea;--accent:#2e6b4f;--bg:#fafaf7;--code:#f3f4f1}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}
+header{border-bottom:3px solid var(--accent);padding-bottom:14px;margin-bottom:22px}
+header h1{font-size:1.55rem;margin:0 0 4px}
+header p{margin:2px 0;color:var(--mute);font-size:.92rem}
+.setup{background:#eef4f0;border-left:4px solid var(--accent);padding:10px 14px;border-radius:4px;font-size:.93rem}
+nav ol{padding-left:20px} nav a{color:var(--ink);text-decoration:none} nav a:hover{color:var(--accent)}
+section{margin-top:38px;padding-top:10px;border-top:1px solid var(--line)}
+h2{color:var(--accent);font-size:1.2rem;margin:0 0 8px}
+.q{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:12px}
+.code{margin:14px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--code)}
+.fname{display:flex;justify-content:space-between;align-items:center;background:#e6e8e3;padding:5px 10px;font:600 .82rem ui-monospace,Menlo,Consolas,monospace}
+.fname button{font-size:.75rem;border:1px solid #bbb;background:#fff;border-radius:4px;padding:2px 8px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;font:.82rem/1.5 ui-monospace,Menlo,Consolas,monospace}
+p code,.note code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:.88em}
+.note{font-size:.9rem;color:#7a4b00;background:#fff6e5;border-left:4px solid #e0a020;padding:8px 12px;border-radius:4px}
+@media print{.fname button{display:none} body{background:#fff} section{break-inside:auto} pre{white-space:pre-wrap}}
+</style></head><body><main>
+<header>
+<h1>Android Programming Laboratory (BCA36103) — Answer Sheet</h1>
+<p>T.Y. B.C.A. (Science) · NEP-I · 2025–26 · Modern College, Ganeshkhind, Pune-16</p>
+<p>Assignment 2: Activities, Fragments &amp; Intents · Assignment 3 (Set A): UI Controls</p>
+</header>
+<div class="setup"><b>Project setup (all programs):</b> Android Studio → New Project → <i>Empty Views Activity</i> · Language: <b>Java</b> · Minimum SDK: API 24. Replace the generated files with the code below. Every extra Activity must be declared in <code>AndroidManifest.xml</code>.</div>
+<nav><h2 style="margin-top:22px">Contents</h2><ol><li><a href="#a2a1"><b>Assignment 2 · Set A · Q1</b> — Create a simple application which shows the life cycle of an Activity.…</a></li><li><a href="#a2a2"><b>Assignment 2 · Set A · Q2</b> — Create a simple application which sends a Hello message from one activ…</a></li><li><a href="#a2a3"><b>Assignment 2 · Set A · Q3</b> — Create a simple application to display details of the selected list it…</a></li><li><a href="#a2b1"><b>Assignment 2 · Set B · Q1</b> — Create a simple application for a Login Screen which contains email, p…</a></li><li><a href="#a3a1"><b>Assignment 3 · Set A · Q1</b> — Create a custom “Contact” layout to hold multiple pieces of informatio…</a></li><li><a href="#a3a2"><b>Assignment 3 · Set A · Q2</b> — Create an application to add and remove items from a spinner. Use Spin…</a></li><li><a href="#a3a3"><b>Assignment 3 · Set A · Q3</b> — Create an application to demonstrate date and time picker. Use DatePic…</a></li><li><a href="#a3a4"><b>Assignment 3 · Set A · Q4</b> — Construct an app that toggles a light bulb on and off when the user cl…</a></li></ol></nav>
+<section id="a2a1"><h2>Assignment 2 · Set A · Q1</h2><div class="q"><b>Q.</b> Create a simple application which shows the life cycle of an Activity. Check the logcat for the output while running the application.</div><p><b>Theory:</b> An Activity passes through the callbacks <code>onCreate() → onStart() → onResume()</code> (running), <code>onPause() → onStop()</code> (hidden), <code>onRestart()</code> (coming back) and <code>onDestroy()</code> (finished). Each callback below writes a message to Logcat with <code>Log.d()</code>.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:orientation=&quot;vertical&quot;&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Activity Life Cycle Demo\nCheck Logcat (tag: LifeCycle)&quot;
+        android:gravity=&quot;center&quot;
+        android:textSize=&quot;20sp&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/lifecycledemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.lifecycledemo;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final String TAG = &quot;LifeCycle&quot;;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        Log.d(TAG, &quot;onCreate() called&quot;);
+        Toast.makeText(this, &quot;onCreate()&quot;, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, &quot;onStart() called&quot;);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d(TAG, &quot;onResume() called&quot;);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Log.d(TAG, &quot;onPause() called&quot;);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, &quot;onStop() called&quot;);
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Log.d(TAG, &quot;onRestart() called&quot;);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, &quot;onDestroy() called&quot;);
+    }
+}</code></pre></div><p><b>Output (Logcat → filter <code>tag:LifeCycle</code>):</b></p><div class="code"><div class="fname"><span>Logcat</span><button onclick="cp(this)">Copy</button></div><pre><code class="txt">// App launched
+D/LifeCycle: onCreate() called
+D/LifeCycle: onStart() called
+D/LifeCycle: onResume() called
+// Home button pressed
+D/LifeCycle: onPause() called
+D/LifeCycle: onStop() called
+// App opened again from recents
+D/LifeCycle: onRestart() called
+D/LifeCycle: onStart() called
+D/LifeCycle: onResume() called
+// Back button pressed (activity finished)
+D/LifeCycle: onPause() called
+D/LifeCycle: onStop() called
+D/LifeCycle: onDestroy() called</code></pre></div></section><section id="a2a2"><h2>Assignment 2 · Set A · Q2</h2><div class="q"><b>Q.</b> Create a simple application which sends a Hello message from one activity to another with the help of a Button (use Intent).</div><p><b>Theory:</b> An <i>explicit Intent</i> starts <code>SecondActivity</code>. The message is attached with <code>putExtra()</code> and read with <code>getIntent().getStringExtra()</code>.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;24dp&quot;&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;This is Activity 1&quot;
+        android:textSize=&quot;20sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+
+    &lt;Button
+        android:id=&quot;@+id/btnSend&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;40dp&quot;
+        android:text=&quot;Click it to send message through Intents&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/intentdemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.intentdemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnSend = findViewById(R.id.btnSend);
+        btnSend.setOnClickListener(v -&gt; {
+            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+            intent.putExtra(&quot;message&quot;,
+                    &quot;Hello Message on click of Button from Activity 1 to Activity 2&quot;);
+            startActivity(intent);
+        });
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>res/layout/activity_second.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;24dp&quot;&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;This is Activity 2&quot;
+        android:textSize=&quot;20sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+
+    &lt;TextView
+        android:id=&quot;@+id/tvMessage&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;40dp&quot;
+        android:gravity=&quot;center&quot;
+        android:textSize=&quot;16sp&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/intentdemo/SecondActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.intentdemo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        TextView tvMessage = findViewById(R.id.tvMessage);
+        String msg = getIntent().getStringExtra(&quot;message&quot;);
+        tvMessage.setText(msg);
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>AndroidManifest.xml (inside &lt;application&gt;)</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;activity android:name=&quot;.SecondActivity&quot; /&gt;</code></pre></div><p><b>Output:</b> Activity 1 shows the button. On click, Activity 2 opens and shows <i>“Hello Message on click of Button from Activity 1 to Activity 2”</i>.</p></section><section id="a2a3"><h2>Assignment 2 · Set A · Q3</h2><div class="q"><b>Q.</b> Create a simple application to display details of the selected list item on a Second Activity (use Fragments).</div><p><b>Theory:</b> <code>MainActivity</code> hosts <code>ItemListFragment</code> (a <code>ListFragment</code>). On item click, the item is sent by Intent to <code>SecondActivity</code>, which loads <code>DetailFragment</code> through the <code>FragmentManager</code> and passes the item as fragment arguments (Bundle).</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;androidx.fragment.app.FragmentContainerView
+    xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/list_fragment&quot;
+    android:name=&quot;com.example.fragmentdemo.ItemListFragment&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot; /&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/fragmentdemo/ItemListFragment.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.fragmentdemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.ListFragment;
+
+public class ItemListFragment extends ListFragment {
+
+    private final String[] items = {
+            &quot;1) Stationary- Pen, Book, Calculator&quot;,
+            &quot;2) Electronics- Phone, Tablet, Laptop&quot;,
+            &quot;3) Furniture- Coffee Table, Chair, Wardrobe&quot;,
+            &quot;4) Food- Rice, Bread, Pasta&quot;
+    };
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        setListAdapter(new ArrayAdapter&lt;&gt;(requireContext(),
+                android.R.layout.simple_list_item_1, items));
+    }
+
+    @Override
+    public void onListItemClick(@NonNull ListView l, @NonNull View v, int position, long id) {
+        Intent intent = new Intent(getActivity(), SecondActivity.class);
+        intent.putExtra(&quot;item&quot;, items[position]);
+        startActivity(intent);
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>res/layout/activity_second.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/detail_container&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot; /&gt;</code></pre></div><div class="code"><div class="fname"><span>res/layout/fragment_detail.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:padding=&quot;24dp&quot;&gt;
+
+    &lt;TextView
+        android:id=&quot;@+id/tvDetail&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:gravity=&quot;center&quot;
+        android:textSize=&quot;18sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/fragmentdemo/DetailFragment.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.fragmentdemo;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+public class DetailFragment extends Fragment {
+
+    private static final String ARG_ITEM = &quot;item&quot;;
+
+    public static DetailFragment newInstance(String item) {
+        DetailFragment fragment = new DetailFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_ITEM, item);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_detail, container, false);
+        TextView tvDetail = view.findViewById(R.id.tvDetail);
+        String item = getArguments() != null ? getArguments().getString(ARG_ITEM) : &quot;&quot;;
+        tvDetail.setText(&quot;Selected Item: &quot; + item);
+        return view;
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>java/com/example/fragmentdemo/SecondActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.fragmentdemo;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        if (savedInstanceState == null) {
+            String item = getIntent().getStringExtra(&quot;item&quot;);
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.detail_container, DetailFragment.newInstance(item))
+                    .commit();
+        }
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>AndroidManifest.xml (inside &lt;application&gt;)</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;activity android:name=&quot;.SecondActivity&quot; /&gt;</code></pre></div><p><b>Output:</b> The first screen lists 4 items. Tapping “1) Stationary- Pen, Book, Calculator” opens the second activity showing <i>“Selected Item: 1) Stationary- Pen, Book, Calculator”</i>.</p></section><section id="a2b1"><h2>Assignment 2 · Set B · Q1</h2><div class="q"><b>Q.</b> Create a simple application for a Login Screen which contains email, password and login button. On successful login, give the message “Login Successful” with different font color, size and background color on the next Activity.</div><p><b>Logic:</b> Email format is checked with <code>Patterns.EMAIL_ADDRESS</code>, then compared with stored credentials (<code>user@gmail.com</code> / <code>123456</code>). On success the next activity shows the styled message.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;24dp&quot;&gt;
+
+    &lt;EditText
+        android:id=&quot;@+id/etEmail&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:hint=&quot;Email&quot;
+        android:inputType=&quot;textEmailAddress&quot; /&gt;
+
+    &lt;EditText
+        android:id=&quot;@+id/etPassword&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:hint=&quot;Password&quot;
+        android:inputType=&quot;textPassword&quot; /&gt;
+
+    &lt;Button
+        android:id=&quot;@+id/btnLogin&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;16dp&quot;
+        android:text=&quot;Login&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/logindemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.logindemo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Patterns;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final String VALID_EMAIL = &quot;user@gmail.com&quot;;
+    private static final String VALID_PASSWORD = &quot;123456&quot;;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        EditText etEmail = findViewById(R.id.etEmail);
+        EditText etPassword = findViewById(R.id.etPassword);
+        Button btnLogin = findViewById(R.id.btnLogin);
+
+        btnLogin.setOnClickListener(v -&gt; {
+            String email = etEmail.getText().toString().trim();
+            String password = etPassword.getText().toString().trim();
+
+            if (email.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, &quot;Please enter email and password&quot;, Toast.LENGTH_SHORT).show();
+            } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etEmail.setError(&quot;Invalid email format&quot;);
+            } else if (email.equals(VALID_EMAIL) &amp;&amp; password.equals(VALID_PASSWORD)) {
+                startActivity(new Intent(MainActivity.this, SuccessActivity.class));
+            } else {
+                Toast.makeText(this, &quot;Invalid email or password&quot;, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>res/layout/activity_success.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;#3F51B5&quot;
+    android:gravity=&quot;center&quot;&gt;
+
+    &lt;TextView
+        android:id=&quot;@+id/tvSuccess&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Login Successful!!&quot;
+        android:textColor=&quot;#FFEB3B&quot;
+        android:textSize=&quot;30sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/logindemo/SuccessActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.logindemo;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SuccessActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Font colour (#FFEB3B), size (30sp) and background (#3F51B5)
+        // are set in activity_success.xml
+        setContentView(R.layout.activity_success);
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>AndroidManifest.xml (inside &lt;application&gt;)</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;activity android:name=&quot;.SuccessActivity&quot; /&gt;</code></pre></div><p><b>Output:</b> Entering <code>user@gmail.com</code> / <code>123456</code> and tapping Login opens a blue screen with yellow, bold, 30sp text “Login Successful!!”. Wrong details show a Toast.</p></section><section id="a3a1"><h2>Assignment 3 · Set A · Q1</h2><div class="q"><b>Q.</b> Create a custom “Contact” layout to hold multiple pieces of information, including: Photo, Name, Contact Number, E-mail id and display it using fragments.</div><p><b>Logic:</b> The photo is taken with the camera through <code>ActivityResultContracts.TakePicturePreview()</code> (returns a Bitmap). On Submit, a <code>ContactFragment</code> (the custom contact layout) is created with the data in a Bundle and placed in a <code>FrameLayout</code> below the form.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ScrollView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;&gt;
+
+    &lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:gravity=&quot;center_horizontal&quot;
+        android:orientation=&quot;vertical&quot;
+        android:padding=&quot;16dp&quot;&gt;
+
+        &lt;ImageView
+            android:id=&quot;@+id/ivPhoto&quot;
+            android:layout_width=&quot;150dp&quot;
+            android:layout_height=&quot;150dp&quot;
+            android:scaleType=&quot;centerCrop&quot;
+            android:src=&quot;@android:drawable/ic_menu_camera&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnCapture&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Capture Photo&quot; /&gt;
+
+        &lt;EditText
+            android:id=&quot;@+id/etName&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:hint=&quot;Enter Customer Name&quot;
+            android:inputType=&quot;textPersonName&quot; /&gt;
+
+        &lt;EditText
+            android:id=&quot;@+id/etPhone&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:hint=&quot;Enter Contact Number&quot;
+            android:inputType=&quot;phone&quot;
+            android:maxLength=&quot;10&quot; /&gt;
+
+        &lt;EditText
+            android:id=&quot;@+id/etEmail&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:hint=&quot;Enter Email ID&quot;
+            android:inputType=&quot;textEmailAddress&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnSubmit&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Submit&quot; /&gt;
+
+        &lt;FrameLayout
+            android:id=&quot;@+id/contact_container&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_marginTop=&quot;12dp&quot; /&gt;
+    &lt;/LinearLayout&gt;
+&lt;/ScrollView&gt;</code></pre></div><div class="code"><div class="fname"><span>res/layout/fragment_contact.xml  (custom Contact layout)</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:background=&quot;#607D8B&quot;
+    android:gravity=&quot;center_horizontal&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;12dp&quot;&gt;
+
+    &lt;ImageView
+        android:id=&quot;@+id/ivContactPhoto&quot;
+        android:layout_width=&quot;140dp&quot;
+        android:layout_height=&quot;140dp&quot;
+        android:scaleType=&quot;centerCrop&quot; /&gt;
+
+    &lt;TextView
+        android:id=&quot;@+id/tvContactDetails&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;8dp&quot;
+        android:gravity=&quot;center&quot;
+        android:textColor=&quot;#FFFFFF&quot;
+        android:textSize=&quot;16sp&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/contactdemo/ContactFragment.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.contactdemo;
+
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+public class ContactFragment extends Fragment {
+
+    public static ContactFragment newInstance(Bitmap photo, String name,
+                                              String phone, String email) {
+        ContactFragment fragment = new ContactFragment();
+        Bundle args = new Bundle();
+        args.putParcelable(&quot;photo&quot;, photo);
+        args.putString(&quot;name&quot;, name);
+        args.putString(&quot;phone&quot;, phone);
+        args.putString(&quot;email&quot;, email);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_contact, container, false);
+        ImageView ivPhoto = view.findViewById(R.id.ivContactPhoto);
+        TextView tvDetails = view.findViewById(R.id.tvContactDetails);
+
+        Bundle args = requireArguments();
+        Bitmap photo = args.getParcelable(&quot;photo&quot;);
+        if (photo != null) {
+            ivPhoto.setImageBitmap(photo);
+        } else {
+            ivPhoto.setImageResource(android.R.drawable.ic_menu_camera);
+        }
+        tvDetails.setText(&quot;Name: &quot; + args.getString(&quot;name&quot;)
+                + &quot;\nContact No: &quot; + args.getString(&quot;phone&quot;)
+                + &quot;\nEmail ID: &quot; + args.getString(&quot;email&quot;));
+        return view;
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>java/com/example/contactdemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.contactdemo;
+
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.util.Patterns;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private ImageView ivPhoto;
+    private Bitmap capturedPhoto;
+
+    private final ActivityResultLauncher&lt;Void&gt; cameraLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicturePreview(), bitmap -&gt; {
+                if (bitmap != null) {
+                    capturedPhoto = bitmap;
+                    ivPhoto.setImageBitmap(bitmap);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ivPhoto = findViewById(R.id.ivPhoto);
+        EditText etName = findViewById(R.id.etName);
+        EditText etPhone = findViewById(R.id.etPhone);
+        EditText etEmail = findViewById(R.id.etEmail);
+        Button btnCapture = findViewById(R.id.btnCapture);
+        Button btnSubmit = findViewById(R.id.btnSubmit);
+
+        btnCapture.setOnClickListener(v -&gt; cameraLauncher.launch(null));
+
+        btnSubmit.setOnClickListener(v -&gt; {
+            String name = etName.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
+            String email = etEmail.getText().toString().trim();
+
+            if (name.isEmpty() || phone.isEmpty() || email.isEmpty()) {
+                Toast.makeText(this, &quot;Please fill all fields&quot;, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (phone.length() != 10) {
+                etPhone.setError(&quot;Enter 10 digit number&quot;);
+                return;
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etEmail.setError(&quot;Invalid email&quot;);
+                return;
+            }
+
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.contact_container,
+                            ContactFragment.newInstance(capturedPhoto, name, phone, email))
+                    .commit();
+        });
+    }
+}</code></pre></div><div class="code"><div class="fname"><span>AndroidManifest.xml (inside &lt;manifest&gt;, above &lt;application&gt;)</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;uses-feature
+    android:name=&quot;android.hardware.camera&quot;
+    android:required=&quot;false&quot; /&gt;</code></pre></div><p class="note">Do <b>not</b> declare the CAMERA permission here: <code>TakePicturePreview</code> uses the system camera app, and declaring the permission without requesting it at runtime makes the camera launch fail.</p>
+<p><b>Output:</b> Capture Photo opens the camera; the photo appears in the ImageView. After filling Name, Contact Number and Email and tapping Submit, the contact card (photo + “Name: …, Contact No: …, Email ID: …”) is displayed in a fragment below.</p></section><section id="a3a2"><h2>Assignment 3 · Set A · Q2</h2><div class="q"><b>Q.</b> Create an application to add and remove items from a spinner. Use Spinner, Text box and Buttons to draw the GUI.</div><p><b>Logic:</b> Spinner items are kept in an <code>ArrayList</code> bound with an <code>ArrayAdapter</code>. After adding or removing, <code>notifyDataSetChanged()</code> refreshes the Spinner.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center_horizontal&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;16dp&quot;&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Enter Item:&quot;
+        android:textSize=&quot;18sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+
+    &lt;EditText
+        android:id=&quot;@+id/etItem&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:hint=&quot;Item&quot;
+        android:inputType=&quot;text&quot; /&gt;
+
+    &lt;Button
+        android:id=&quot;@+id/btnAdd&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Add to spinner&quot; /&gt;
+
+    &lt;Button
+        android:id=&quot;@+id/btnRemove&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Remove from spinner&quot; /&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;8dp&quot;
+        android:text=&quot;Click to check Item&quot;
+        android:textSize=&quot;16sp&quot; /&gt;
+
+    &lt;Spinner
+        android:id=&quot;@+id/spinner&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;8dp&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/spinnerdemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.spinnerdemo;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+public class MainActivity extends AppCompatActivity {
+
+    private final ArrayList&lt;String&gt; items =
+            new ArrayList&lt;&gt;(Arrays.asList(&quot;Apple&quot;, &quot;Mango&quot;, &quot;Orange&quot;));
+    private ArrayAdapter&lt;String&gt; adapter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        EditText etItem = findViewById(R.id.etItem);
+        Button btnAdd = findViewById(R.id.btnAdd);
+        Button btnRemove = findViewById(R.id.btnRemove);
+        Spinner spinner = findViewById(R.id.spinner);
+
+        adapter = new ArrayAdapter&lt;&gt;(this, android.R.layout.simple_spinner_item, items);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+
+        // Add item
+        btnAdd.setOnClickListener(v -&gt; {
+            String item = etItem.getText().toString().trim();
+            if (item.isEmpty()) {
+                Toast.makeText(this, &quot;Enter an item&quot;, Toast.LENGTH_SHORT).show();
+            } else if (items.contains(item)) {
+                Toast.makeText(this, item + &quot; already exists&quot;, Toast.LENGTH_SHORT).show();
+            } else {
+                items.add(item);
+                adapter.notifyDataSetChanged();
+                etItem.setText(&quot;&quot;);
+                Toast.makeText(this, item + &quot; added&quot;, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Remove item (typed item, or the selected item if the box is empty)
+        btnRemove.setOnClickListener(v -&gt; {
+            String item = etItem.getText().toString().trim();
+            if (item.isEmpty() &amp;&amp; spinner.getSelectedItem() != null) {
+                item = spinner.getSelectedItem().toString();
+            }
+            if (items.remove(item)) {
+                adapter.notifyDataSetChanged();
+                etItem.setText(&quot;&quot;);
+                Toast.makeText(this, item + &quot; removed&quot;, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, &quot;Item not found&quot;, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Check selected item
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView&lt;?&gt; parent, View view, int position, long id) {
+                Toast.makeText(MainActivity.this,
+                        &quot;Selected: &quot; + items.get(position), Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView&lt;?&gt; parent) { }
+        });
+    }
+}</code></pre></div><p><b>Output:</b> Typing “Papaya” and tapping <i>Add to spinner</i> adds it to the list (Apple, Mango, Orange, Papaya). Typing an existing item and tapping <i>Remove from spinner</i> removes it. Selecting an item shows it in a Toast.</p></section><section id="a3a3"><h2>Assignment 3 · Set A · Q3</h2><div class="q"><b>Q.</b> Create an application to demonstrate date and time picker. Use DatePickerDialog and TimePickerDialog.</div><p><b>Logic:</b> Current date/time is read from <code>Calendar</code> and used as the default in <code>DatePickerDialog</code> and <code>TimePickerDialog</code>. Selected values are shown in TextViews; Submit displays all event details.</p><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ScrollView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;&gt;
+
+    &lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:orientation=&quot;vertical&quot;
+        android:padding=&quot;16dp&quot;&gt;
+
+        &lt;EditText
+            android:id=&quot;@+id/etEvent&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:hint=&quot;Event Name&quot; /&gt;
+
+        &lt;EditText
+            android:id=&quot;@+id/etLocation&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:hint=&quot;Location&quot; /&gt;
+
+        &lt;TextView
+            android:id=&quot;@+id/tvDate&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select Date&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnDate&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select Date&quot; /&gt;
+
+        &lt;TextView
+            android:id=&quot;@+id/tvStartTime&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select Start Time&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnStartTime&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select Start Time&quot; /&gt;
+
+        &lt;TextView
+            android:id=&quot;@+id/tvEndTime&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select End Time&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnEndTime&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Select End Time&quot; /&gt;
+
+        &lt;Button
+            android:id=&quot;@+id/btnSubmit&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Submit&quot; /&gt;
+
+        &lt;TextView
+            android:id=&quot;@+id/tvDetails&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_marginTop=&quot;12dp&quot;
+            android:textSize=&quot;16sp&quot; /&gt;
+    &lt;/LinearLayout&gt;
+&lt;/ScrollView&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/datetimedemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.datetimedemo;
+
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.Calendar;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+
+    private String date = &quot;&quot;, startTime = &quot;&quot;, endTime = &quot;&quot;;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        EditText etEvent = findViewById(R.id.etEvent);
+        EditText etLocation = findViewById(R.id.etLocation);
+        TextView tvDate = findViewById(R.id.tvDate);
+        TextView tvStartTime = findViewById(R.id.tvStartTime);
+        TextView tvEndTime = findViewById(R.id.tvEndTime);
+        TextView tvDetails = findViewById(R.id.tvDetails);
+        Button btnDate = findViewById(R.id.btnDate);
+        Button btnStartTime = findViewById(R.id.btnStartTime);
+        Button btnEndTime = findViewById(R.id.btnEndTime);
+        Button btnSubmit = findViewById(R.id.btnSubmit);
+
+        // DatePickerDialog
+        btnDate.setOnClickListener(v -&gt; {
+            Calendar c = Calendar.getInstance();
+            DatePickerDialog dialog = new DatePickerDialog(this,
+                    (view, year, month, dayOfMonth) -&gt; {
+                        date = dayOfMonth + &quot;/&quot; + (month + 1) + &quot;/&quot; + year; // month is 0-based
+                        tvDate.setText(date);
+                    },
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            dialog.show();
+        });
+
+        // TimePickerDialog - start time
+        btnStartTime.setOnClickListener(v -&gt; {
+            Calendar c = Calendar.getInstance();
+            new TimePickerDialog(this, (view, hourOfDay, minute) -&gt; {
+                startTime = formatTime(hourOfDay, minute);
+                tvStartTime.setText(startTime);
+            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show();
+        });
+
+        // TimePickerDialog - end time
+        btnEndTime.setOnClickListener(v -&gt; {
+            Calendar c = Calendar.getInstance();
+            new TimePickerDialog(this, (view, hourOfDay, minute) -&gt; {
+                endTime = formatTime(hourOfDay, minute);
+                tvEndTime.setText(endTime);
+            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show();
+        });
+
+        btnSubmit.setOnClickListener(v -&gt; {
+            String event = etEvent.getText().toString().trim();
+            String location = etLocation.getText().toString().trim();
+            if (event.isEmpty() || location.isEmpty() || date.isEmpty()
+                    || startTime.isEmpty() || endTime.isEmpty()) {
+                Toast.makeText(this, &quot;Please fill all details&quot;, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            tvDetails.setText(&quot;Event: &quot; + event
+                    + &quot;\nLocation: &quot; + location
+                    + &quot;\nDate: &quot; + date
+                    + &quot;\nStart Timing: &quot; + startTime
+                    + &quot;\nEnd Timing: &quot; + endTime);
+        });
+    }
+
+    // Converts 24-hour values to 12-hour format, e.g. 13:30 -&gt; 1:30 PM
+    private String formatTime(int hourOfDay, int minute) {
+        String amPm = hourOfDay &lt; 12 ? &quot;AM&quot; : &quot;PM&quot;;
+        int hour = hourOfDay % 12;
+        if (hour == 0) hour = 12;
+        return String.format(Locale.getDefault(), &quot;%d:%02d %s&quot;, hour, minute, amPm);
+    }
+}</code></pre></div><p><b>Output:</b> Enter “Android Guest Lecture” and “Modern College”, pick 7 Jan 2025, 11:00 AM and 1:30 PM, then Submit:<br>
+<code>Event: Android Guest Lecture · Location: Modern College · Date: 7/1/2025 · Start Timing: 11:00 AM · End Timing: 1:30 PM</code></p></section><section id="a3a4"><h2>Assignment 3 · Set A · Q4</h2><div class="q"><b>Q.</b> Construct an app that toggles a light bulb on and off when the user clicks on the toggle button. To create the image: go to res → drawable, right-click → New → Drawable Resource File, create file with .xml extension.</div><p><b>Logic:</b> Two shape drawables (<code>bulb_on.xml</code>, <code>bulb_off.xml</code>) are created in <code>res/drawable</code>. A <code>ToggleButton</code>’s <code>OnCheckedChangeListener</code> swaps the ImageView’s drawable.</p><div class="code"><div class="fname"><span>res/drawable/bulb_on.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:shape=&quot;oval&quot;&gt;
+    &lt;solid android:color=&quot;#FFEB3B&quot; /&gt;
+    &lt;stroke
+        android:width=&quot;6dp&quot;
+        android:color=&quot;#FBC02D&quot; /&gt;
+    &lt;size
+        android:width=&quot;150dp&quot;
+        android:height=&quot;150dp&quot; /&gt;
+&lt;/shape&gt;</code></pre></div><div class="code"><div class="fname"><span>res/drawable/bulb_off.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:shape=&quot;oval&quot;&gt;
+    &lt;solid android:color=&quot;#9E9E9E&quot; /&gt;
+    &lt;stroke
+        android:width=&quot;6dp&quot;
+        android:color=&quot;#616161&quot; /&gt;
+    &lt;size
+        android:width=&quot;150dp&quot;
+        android:height=&quot;150dp&quot; /&gt;
+&lt;/shape&gt;</code></pre></div><div class="code"><div class="fname"><span>res/layout/activity_main.xml</span><button onclick="cp(this)">Copy</button></div><pre><code class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:gravity=&quot;center&quot;
+    android:orientation=&quot;vertical&quot;&gt;
+
+    &lt;TextView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:background=&quot;#BDBDBD&quot;
+        android:padding=&quot;8dp&quot;
+        android:text=&quot;Toggle a light bulb on and off when the user clicks on toggle button&quot;
+        android:textSize=&quot;16sp&quot; /&gt;
+
+    &lt;ImageView
+        android:id=&quot;@+id/ivBulb&quot;
+        android:layout_width=&quot;150dp&quot;
+        android:layout_height=&quot;150dp&quot;
+        android:layout_marginTop=&quot;32dp&quot;
+        android:contentDescription=&quot;Light bulb&quot;
+        android:src=&quot;@drawable/bulb_off&quot; /&gt;
+
+    &lt;ToggleButton
+        android:id=&quot;@+id/toggleBulb&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginTop=&quot;32dp&quot;
+        android:textOff=&quot;TURN ON&quot;
+        android:textOn=&quot;TURN OFF&quot; /&gt;
+&lt;/LinearLayout&gt;</code></pre></div><div class="code"><div class="fname"><span>java/com/example/bulbdemo/MainActivity.java</span><button onclick="cp(this)">Copy</button></div><pre><code class="java">package com.example.bulbdemo;
+
+import android.os.Bundle;
+import android.widget.ImageView;
+import android.widget.ToggleButton;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ImageView ivBulb = findViewById(R.id.ivBulb);
+        ToggleButton toggleBulb = findViewById(R.id.toggleBulb);
+
+        toggleBulb.setOnCheckedChangeListener((buttonView, isChecked) -&gt; {
+            if (isChecked) {
+                ivBulb.setImageResource(R.drawable.bulb_on);   // light ON
+            } else {
+                ivBulb.setImageResource(R.drawable.bulb_off);  // light OFF
+            }
+        });
+    }
+}</code></pre></div><p><b>Output:</b> Initially the bulb is grey (off) and the button reads “TURN ON”. Clicking it turns the bulb yellow (on) and the button text changes to “TURN OFF”; clicking again switches it back.</p></section>
+</main>
+<script>
+function cp(b){const t=b.closest('.code').querySelector('code').innerText;navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})}
+</script></body></html>
